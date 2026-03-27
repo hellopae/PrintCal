@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Print Calculator | คิดราคางานพิมพ์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#1a3a6b;--primary2:#2554a8;--accent:#e8751a;
+  --purple:#7c3aed;--purple2:#5b21b6;
+  --bg:#eef1f7;--card:#fff;--border:#d1d9e6;
+  --text:#2c3e50;--muted:#7f8c8d;
+  --green:#27ae60;--red:#e74c3c;--yellow:#f39c12;
+}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5}
+
+/* ===== HEADER ===== */
+.header{background:var(--primary);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 8px rgba(0,0,0,.25);position:sticky;top:0;z-index:100}
+.header-logo{width:40px;height:40px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.header h1{font-size:17px;font-weight:700}
+.header p{font-size:11px;opacity:.75}
+.header-btns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+
+/* ===== SMART PANEL ===== */
+.smart-panel{background:linear-gradient(135deg,#1a3a6b,#2554a8);border-bottom:3px solid var(--accent);padding:16px 20px}
+.smart-inner{max-width:1280px;margin:0 auto}
+.smart-label{color:rgba(255,255,255,.85);font-size:13px;font-weight:600;margin-bottom:10px}
+.smart-row{display:flex;gap:10px;align-items:flex-start}
+.smart-row textarea{flex:1;padding:10px 13px;border:none;border-radius:8px;font-family:inherit;font-size:13px;resize:vertical;min-height:80px;line-height:1.6;background:rgba(255,255,255,.95)}
+.smart-row textarea:focus{outline:2px solid var(--accent);background:#fff}
+.parse-result{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;min-height:16px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-blue{background:#dbeafe;color:#1e40af}
+.badge-green{background:#d1fae5;color:#065f46}
+.badge-orange{background:#ffedd5;color:#9a3412}
+.badge-teal{background:#ccfbf1;color:#0f766e}
+.badge-red{background:#fee2e2;color:#991b1b}
+.badge-purple{background:#ede9fe;color:#5b21b6}
+.badge-yellow{background:#fef9c3;color:#854d0e}
+.badge-warn{background:#fef3c7;color:#92400e}
+
+/* ===== MODAL ===== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:14px;width:100%;max-width:720px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-head{background:var(--primary);color:#fff;padding:14px 18px;border-radius:14px 14px 0 0;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
+.modal-tabs{display:flex;background:#f3f4f6;border-bottom:1px solid var(--border)}
+.mtab{flex:1;padding:10px 8px;border:none;background:transparent;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;transition:.2s}
+.mtab.active{color:var(--primary);border-bottom-color:var(--primary);background:#fff}
+.modal-body{flex:1;overflow-y:auto;padding:16px}
+.modal-foot{padding:12px 16px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;background:#fafbfd;border-radius:0 0 14px 14px}
+.stg-section{margin-bottom:20px}
+.stg-section-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;padding-bottom:6px;border-bottom:2px solid var(--border);margin-bottom:10px}
+.stg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.stg-item label{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.stg-item .ig{display:flex}
+.stg-item .ig input{flex:1;padding:6px 8px;border:1.5px solid var(--border);border-radius:6px 0 0 6px;font-family:inherit;font-size:12px;width:100%}
+.stg-item .ig input:focus{outline:none;border-color:var(--primary2)}
+.stg-item .iu{background:#eef1f7;border:1.5px solid var(--border);border-left:none;border-radius:0 6px 6px 0;padding:0 7px;display:flex;align-items:center;font-size:10px;color:var(--muted);white-space:nowrap}
+.stg-note{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:8px 12px;font-size:12px;color:#92400e;margin-bottom:12px}
+
+/* ===== LAYOUT ===== */
+.wrap{max-width:1280px;margin:0 auto;padding:18px 16px;display:grid;grid-template-columns:1fr 370px;gap:18px}
+.col-main{display:flex;flex-direction:column;gap:18px}
+.col-side{display:flex;flex-direction:column;gap:14px}
+
+/* ===== CARD ===== */
+.card{background:var(--card);border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07);overflow:hidden}
+.ch{padding:11px 18px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;color:#fff;background:var(--primary)}
+.ch.accent{background:var(--accent)}
+.ch.green{background:var(--green)}
+.ch.purple{background:var(--purple)}
+.ch.dark-green{background:#065f46}
+.cb{padding:16px}
+
+/* ===== FORM ===== */
+.row{display:grid;gap:12px;margin-bottom:12px}
+.r2{grid-template-columns:1fr 1fr}
+.r3{grid-template-columns:1fr 1fr 1fr}
+.r4{grid-template-columns:1fr 1fr 1fr 1fr}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;font-family:inherit;font-size:13px;color:var(--text);background:#fafbfd;transition:border .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--primary2);background:#fff}
+.ig{display:flex}
+.ig input,.ig select{border-radius:7px 0 0 7px;flex:1}
+.ig .iu{background:#eef1f7;border:1.5px solid var(--border);border-left:none;border-radius:0 7px 7px 0;padding:0 10px;display:flex;align-items:center;font-size:11px;color:var(--muted);white-space:nowrap}
+.sec{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:12px 0 8px;padding-bottom:5px;border-bottom:2px solid var(--border)}
+hr.div{border:none;border-top:1px solid var(--border);margin:12px 0}
+
+/* ===== LAYOUT CALC ===== */
+.lay-box{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;border-radius:10px;padding:13px 16px;margin-top:10px}
+.lay-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.lay-stat .val{font-size:20px;font-weight:800}
+.lay-stat .lbl{font-size:11px;opacity:.8}
+.lay-compare{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.lay-opt{background:rgba(255,255,255,.15);border-radius:8px;padding:7px 10px;font-size:12px}
+.lay-opt.best{background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.5)}
+.lay-opt .opt-title{font-weight:700;font-size:12px}
+
+/* ===== PROC ===== */
+.proc-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:#fafbfd;transition:.2s;margin-bottom:6px}
+.proc-item.on{border-color:var(--primary2);background:#eef3ff}
+.proc-item input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--primary);flex-shrink:0}
+.proc-name{flex:1;font-size:13px;font-weight:500}
+.proc-inputs{display:none;align-items:center;gap:5px}
+.proc-item.on .proc-inputs{display:flex}
+.proc-inputs input{width:85px;padding:4px 7px;border:1.5px solid var(--border);border-radius:6px;font-size:12px}
+.proc-inputs select{padding:4px 7px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;background:#fff}
+.proc-unit{font-size:11px;color:var(--muted);white-space:nowrap}
+
+/* ===== LABOR ===== */
+.lab-item{border:1.5px solid var(--border);border-radius:8px;padding:10px;background:#fafbfd;margin-bottom:8px}
+.lab-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.lab-title span{font-weight:600;font-size:13px}
+.lab-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* ===== SUMMARY ===== */
+.sum-t{width:100%;border-collapse:collapse}
+.sum-t td{padding:6px 3px;border-bottom:1px solid var(--border);font-size:12px}
+.sum-t td:last-child{text-align:right;font-weight:500}
+.sum-t .subtot td{font-weight:700;background:#f5f7fa;font-size:12px}
+.sum-t .tot td{font-weight:800;font-size:14px;color:var(--primary);border-bottom:2px solid var(--primary)}
+.sum-t .cat td{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;border-bottom:1px solid #eee;padding-top:10px}
+
+/* ===== PRICE BOX ===== */
+.price-box{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;border-radius:12px;padding:18px;text-align:center}
+.price-box .pbig{font-size:36px;font-weight:800;margin:4px 0}
+.price-box .psub{font-size:13px;opacity:.85}
+.price-meta{display:flex;justify-content:space-between;font-size:12px;margin-top:3px}
+
+/* ===== DIGITAL BOX ===== */
+.digital-box{background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;border-radius:12px;padding:16px;text-align:center}
+.digital-box .pbig{font-size:30px;font-weight:800;margin:4px 0}
+.digital-box .psub{font-size:12px;opacity:.85}
+.digital-box .price-meta{font-size:11px}
+
+/* ===== COMPARE ===== */
+.cmp-table{width:100%;border-collapse:collapse;font-size:12px}
+.cmp-table th{background:#f3f4f6;padding:7px 8px;text-align:left;font-weight:700;color:var(--muted);border-bottom:2px solid var(--border)}
+.cmp-table th:not(:first-child){text-align:center}
+.cmp-table td{padding:7px 8px;border-bottom:1px solid var(--border)}
+.cmp-table td:not(:first-child){text-align:center;font-weight:600}
+.cmp-table .winner{color:var(--green);font-weight:800}
+.cmp-table .loser{color:var(--muted)}
+.recommend-box{margin-top:10px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:600;text-align:center}
+.rec-offset{background:#dbeafe;color:#1e40af}
+.rec-digital{background:#ede9fe;color:#5b21b6}
+.rec-equal{background:#f3f4f6;color:var(--muted)}
+
+/* ===== MARGIN BAR ===== */
+.mbar{height:7px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:6px}
+.mfill{height:100%;border-radius:4px;transition:width .4s,background .4s}
+
+/* ===== VAT BOX ===== */
+.vat-box{background:#fff;border-radius:10px;padding:13px 16px;border:1.5px solid var(--border)}
+.vat-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:12px}
+.vat-row.final{font-size:17px;font-weight:800;color:var(--primary);border-top:2px solid var(--primary);margin-top:6px;padding-top:9px}
+
+/* ===== BUTTONS ===== */
+.btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;transition:.2s}
+.btn-p{background:var(--primary);color:#fff}.btn-p:hover{background:var(--primary2)}
+.btn-a{background:var(--accent);color:#fff}.btn-a:hover{background:#c96215}
+.btn-o{background:transparent;color:var(--primary);border:2px solid var(--primary)}.btn-o:hover{background:var(--primary);color:#fff}
+.btn-d{background:var(--red);color:#fff}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-white{background:#fff;color:var(--primary);border:none}.btn-white:hover{background:#eef1f7}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== PRINT ===== */
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff}
+  .wrap{grid-template-columns:1fr;max-width:100%;padding:0}
+  .card{box-shadow:none;border:1px solid #ddd;page-break-inside:avoid}
+  .header{position:static;background:#1a3a6b!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .price-box,.lay-box,.digital-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .col-side{order:-1}
+  .smart-panel{display:none!important}
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:960px){
+  .wrap{grid-template-columns:1fr}
+  .r4{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .r2,.r3,.r4{grid-template-columns:1fr}
+  .lab-row{grid-template-columns:1fr}
+  .lay-grid{grid-template-columns:1fr 1fr}
+  .smart-row{flex-direction:column}
+  .header-btns{gap:4px}
+  .btn-sm{padding:4px 8px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== SETTINGS MODAL ===== -->
+<div id="modalOverlay" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span>⚙️ ตั้งค่าต้นทุนวัตถุดิบ</span>
+      <button class="btn btn-white btn-sm" onclick="closeModal()">✕ ปิด</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="mtab active" onclick="showMTab('paper',this)">📄 กระดาษ</button>
+      <button class="mtab" onclick="showMTab('print',this)">🖨️ พิมพ์</button>
+      <button class="mtab" onclick="showMTab('coating',this)">✨ เคลือบ</button>
+      <button class="mtab" onclick="showMTab('labor',this)">👷 แรงงาน</button>
+      <button class="mtab" onclick="showMTab('digital',this)">💻 Digital</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-o btn-sm" onclick="resetCostDB()">🔄 รีเซ็ตค่าเริ่มต้น</button>
+      <button class="btn btn-p" onclick="saveCostDB()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HEADER ===== -->
+<div class="header no-print">
+  <div class="header-logo">🖨️</div>
+  <div>
+    <h1>Smart Print Calculator</h1>
+    <p>คิดราคางานพิมพ์ · Offset + Digital</p>
+  </div>
+  <div class="header-btns">
+    <button class="btn btn-white btn-sm" onclick="toggleSmartPanel()">📝 Smart Input</button>
+    <button class="btn btn-white btn-sm" onclick="openModal()">⚙️ ต้นทุน</button>
+    <button class="btn btn-white btn-sm" onclick="resetForm()">🔄 รีเซ็ต</button>
+    <button class="btn btn-a btn-sm" onclick="window.print()">🖨️ PDF</button>
+  </div>
+</div>
+
+<!-- ===== SMART INPUT PANEL ===== -->
+<div id="smartPanel" class="smart-panel no-print" style="display:none">
+  <div class="smart-inner">
+    <div class="smart-label">📝 พิมพ์รายละเอียดงาน — ระบบจะวิเคราะห์และกรอกข้อมูลให้อัตโนมัติ</div>
+    <div class="smart-row">
+      <textarea id="jobDesc" placeholder="ตัวอย่าง:
+งาน โบว์ชัวร์ ขนาด A4 พิมพ์ 4 สี 1 หน้า กระดาษอาร์ตมัน หนา 160 แกรม เคลือบ PVC ใส จำนวน 500 ใบ
+
+หรือ: นามบัตร 9x5.5 ซม. 4/4 อาร์ตการ์ด 350g ปั๊มทอง 1,000 ใบ"></textarea>
+      <button class="btn btn-a" onclick="parseAndApply()" style="white-space:nowrap;align-self:flex-start">🔍 วิเคราะห์งาน</button>
+    </div>
+    <div id="parseResult" class="parse-result"></div>
+  </div>
+</div>
+
+<!-- ===== MAIN LAYOUT ===== -->
+<div class="wrap">
+<!-- ========== COL MAIN ========== -->
+<div class="col-main">
+
+<!-- JOB INFO -->
+<div class="card">
+  <div class="ch">📋 ข้อมูลงาน</div>
+  <div class="cb">
+    <div class="row r4">
+      <div class="fg"><label>เลขที่ใบเสนอราคา</label><input type="text" id="quoteNo" placeholder="QT-2025-001"></div>
+      <div class="fg"><label>วันที่</label><input type="date" id="quoteDate"></div>
+      <div class="fg"><label>ชื่อลูกค้า / บริษัท</label><input type="text" id="custName" placeholder="บริษัท..."></div>
+      <div class="fg"><label>ผู้รับผิดชอบ</label><input type="text" id="custContact" placeholder="ชื่อ-เบอร์โทร"></div>
+    </div>
+    <div class="row r3">
+      <div class="fg">
+        <label>ประเภทงาน</label>
+        <select id="jobType" onchange="applyJobDefaults()">
+          <option value="">-- เลือกประเภท --</option>
+          <option value="brochure">Brochure (โบรชัวร์)</option>
+          <option value="leaflet">Leaflet (ใบปลิว / แผ่นพับ)</option>
+          <option value="poster">Poster (โปสเตอร์)</option>
+          <option value="namecard">Namecard (นามบัตร)</option>
+          <option value="box">Box (กล่อง)</option>
+          <option value="bill">Bill / Invoice (ใบเสร็จ / บิล)</option>
+          <option value="catalog">Catalog (แคตตาล็อก)</option>
+          <option value="calendar">Calendar (ปฏิทิน)</option>
+          <option value="envelope">Envelope (ซอง)</option>
+          <option value="sticker">Sticker (สติ๊กเกอร์)</option>
+          <option value="bag">Bag (ถุง / กระเป๋า)</option>
+          <option value="other">อื่นๆ</option>
+        </select>
+      </div>
+      <div class="fg"><label>ชื่องาน / รายละเอียด</label><input type="text" id="jobName" placeholder="ระบุชื่องาน..."></div>
+      <div class="fg">
+        <label>จำนวนพิมพ์</label>
+        <div class="ig"><input type="number" id="qty" value="1000" min="1" onchange="calcLayout()"><span class="iu">ชิ้น</span></div>
+      </div>
+    </div>
+    <div class="fg"><label>หมายเหตุ</label><textarea id="jobNote" rows="2" style="resize:vertical" placeholder="รายละเอียดพิเศษ..."></textarea></div>
+  </div>
+</div>
+
+<!-- PAPER & LAYOUT -->
+<div class="card">
+  <div class="ch">📐 ขนาดงาน + กระดาษ + Layout Calculator</div>
+  <div class="cb">
+    <div class="sec">ขนาดชิ้นงาน (ก่อน Bleed)</div>
+    <div class="row r4">
+      <div class="fg"><label>กว้าง (มม.)</label><input type="number" id="pw" value="210" onchange="calcLayout()"></div>
+      <div class="fg"><label>สูง (มม.)</label><input type="number" id="ph" value="297" onchange="calcLayout()"></div>
+      <div class="fg"><label>Bleed ทุกด้าน (มม.)</label><input type="number" id="bleed" value="3" onchange="calcLayout()"></div>
+      <div class="fg"><label>จำนวนหน้า/ฉบับ</label><input type="number" id="pagesPerCopy" value="1" min="1" onchange="calcLayout()"></div>
+    </div>
+    <hr class="div">
+    <div class="sec">กระดาษ</div>
+    <div class="row r4">
+      <div class="fg">
+        <label>ขนาดกระดาษแม่ (Parent Sheet)</label>
+        <select id="paperSz" onchange="toggleCustomPaper();calcLayout()">
+          <option value="24x35">24×35 นิ้ว — 609×889 มม.</option>
+          <option value="25x36">25×36 นิ้ว — 635×914 มม.</option>
+          <option value="28x40" selected>28×40 นิ้ว — 711×1016 มม.</option>
+          <option value="31x43">31×43 นิ้ว — 787×1092 มม.</option>
+          <option value="custom">กำหนดเอง</option>
+        </select>
+      </div>
+      <div class="fg" id="custPaperWrap" style="display:none">
+        <label>กว้าง × สูง (มม.)</label>
+        <div style="display:flex;gap:6px">
+          <input type="number" id="cpW" placeholder="กว้าง" onchange="calcLayout()">
+          <input type="number" id="cpH" placeholder="สูง" onchange="calcLayout()">
+        </div>
+      </div>
+      <div class="fg">
+        <label>ชนิดกระดาษ</label>
+        <select id="paperType" onchange="lookupPaperPrice()">
+          <option value="art_card">Art Card (อาร์ตการ์ด)</option>
+          <option value="art_matt">Art Matt (อาร์ตด้าน)</option>
+          <option value="coated">Coated (อาร์ตมัน)</option>
+          <option value="woodfree">Woodfree / Bond (ปอนด์)</option>
+          <option value="newsprint">Newsprint</option>
+          <option value="kraft">Kraft (คราฟท์)</option>
+          <option value="duplex">Duplex</option>
+          <option value="corrugated">Corrugated (ลูกฟูก)</option>
+          <option value="other">อื่นๆ</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>น้ำหนักกระดาษ</label>
+        <div class="ig">
+          <select id="paperGsm" onchange="lookupPaperPrice()">
+            <option value="45">45</option><option value="52">52</option>
+            <option value="60">60</option><option value="70">70</option><option value="80" selected>80</option>
+            <option value="90">90</option><option value="100">100</option><option value="105">105</option>
+            <option value="115">115</option><option value="120">120</option><option value="130">130</option>
+            <option value="150">150</option><option value="157">157</option><option value="170">170</option>
+            <option value="200">200</option><option value="210">210</option><option value="230">230</option>
+            <option value="260">260</option><option value="300">300</option><option value="350">350</option>
+            <option value="400">400</option>
+          </select>
+          <span class="iu">แกรม</span>
+        </div>
+      </div>
+    </div>
+    <!-- Layout Result -->
+    <div class="lay-box" id="layBox">
+      <div style="font-size:11px;opacity:.7;margin-bottom:2px">⚡ Layout Calculator — ผลการคำนวณอัตโนมัติ</div>
+      <div class="lay-grid">
+        <div class="lay-stat"><div class="val" id="bestPcs">—</div><div class="lbl">ชิ้น/แผ่น (best)</div></div>
+        <div class="lay-stat"><div class="val" id="sheetsNeeded">—</div><div class="lbl">แผ่น (รวม waste 5%)</div></div>
+        <div class="lay-stat"><div class="val" id="reamsNeeded">—</div><div class="lbl">รีม (500 แผ่น/รีม)</div></div>
+        <div class="lay-stat"><div class="val" id="wasteSheets">—</div><div class="lbl">แผ่น waste setup</div></div>
+      </div>
+      <div class="lay-compare" id="layCompare"></div>
+      <div style="font-size:11px;opacity:.65;margin-top:6px" id="layNote">กรอกขนาดงานเพื่อคำนวณ</div>
+    </div>
+    <hr class="div">
+    <div class="row r3" style="margin-top:0">
+      <div class="fg">
+        <label>จำนวนรีมที่ใช้จริง (ปรับได้)</label>
+        <div class="ig"><input type="number" id="actualReams" value="0" step="0.5" onchange="calc()"><span class="iu">รีม</span></div>
+      </div>
+      <div class="fg">
+        <label>ราคากระดาษต่อรีม <span id="priceSourceBadge" style="font-size:10px;color:var(--green)"></span></label>
+        <div class="ig"><input type="number" id="paperPerReem" value="0" onchange="calc()"><span class="iu">บาท/รีม</span></div>
+      </div>
+      <div class="fg">
+        <label>ต้นทุนกระดาษรวม</label>
+        <div style="background:#f5f7fa;border-radius:7px;padding:8px 12px;font-weight:700;font-size:15px;color:var(--primary)">
+          <span id="paperTotalDisplay">฿0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT SPECS -->
+<div class="card">
+  <div class="ch">🎨 ข้อมูลการพิมพ์</div>
+  <div class="cb">
+    <div class="row r2">
+      <div>
+        <div class="sec">หน้าที่ 1 — Front</div>
+        <div class="row r2">
+          <div class="fg">
+            <label>จำนวนสีพิมพ์</label>
+            <select id="colF" onchange="autoPlates()">
+              <option value="0">0 (ไม่พิมพ์)</option>
+              <option value="1">1 สี</option>
+              <option value="2">2 สี</option>
+              <option value="3">3 สี</option>
+              <option value="4" selected>4 สี (CMYK)</option>
+              <option value="5">4C + 1 สีพิเศษ</option>
+              <option value="6">4C + 2 สีพิเศษ</option>
+            </select>
+          </div>
+          <div class="fg"><label>สีพิเศษ (Pantone)</label><input type="text" id="specF" placeholder="เช่น Pantone 485C"></div>
+        </div>
+      </div>
+      <div>
+        <div class="sec">หน้าที่ 2 — Back</div>
+        <div class="row r2">
+          <div class="fg">
+            <label>จำนวนสีพิมพ์</label>
+            <select id="colB" onchange="autoPlates()">
+              <option value="0" selected>0 (ไม่พิมพ์)</option>
+              <option value="1">1 สี</option>
+              <option value="2">2 สี</option>
+              <option value="3">3 สี</option>
+              <option value="4">4 สี (CMYK)</option>
+              <option value="5">4C + 1 สีพิเศษ</option>
+              <option value="6">4C + 2 สีพิเศษ</option>
+            </select>
+          </div>
+          <div class="fg"><label>สีพิเศษ (Pantone)</label><input type="text" id="specB" placeholder="เช่น Pantone 877C"></div>
+        </div>
+      </div>
+    </div>
+    <hr class="div">
+    <div class="sec">เพลทและค่าเปิดเครื่อง</div>
+    <div class="row r4">
+      <div class="fg"><label>จำนวนเพลท</label><div class="ig"><input type="number" id="numPlates" value="4" min="0" onchange="calc()"><span class="iu">เพลท</span></div></div>
+      <div class="fg"><label>ราคา/เพลท</label><div class="ig"><input type="number" id="plateUnit" value="0" onchange="calc()"><span class="iu">บาท</span></div></div>
+      <div class="fg"><label>ค่าเปิดเครื่อง (Setup)</label><div class="ig"><input type="number" id="setupCost" value="0" onchange="calc()"><span class="iu">บาท</span></div></div>
+      <div class="fg"><label>รวมค่าเพลท + Setup</label><div style="background:#f5f7fa;border-radius:7px;padding:8px 12px;font-weight:700;color:var(--primary);font-size:14px"><span id="plateTotalDisplay">฿0</span></div></div>
+    </div>
+    <hr class="div">
+    <div class="sec">ค่าพิมพ์</div>
+    <div class="row r4">
+      <div class="fg"><label>แผ่นพิมพ์จริง</label><div class="ig"><input type="number" id="actualSheets" value="0" onchange="calc()"><span class="iu">แผ่น</span></div></div>
+      <div class="fg"><label>ค่าพิมพ์/1,000 แผ่น</label><div class="ig"><input type="number" id="printPer1k" value="0" onchange="calc()"><span class="iu">บาท</span></div></div>
+      <div class="fg"><label>ค่าหมึก (รวม)</label><div class="ig"><input type="number" id="inkCost" value="0" onchange="calc()"><span class="iu">บาท</span></div></div>
+      <div class="fg"><label>รวมค่าพิมพ์ + หมึก</label><div style="background:#f5f7fa;border-radius:7px;padding:8px 12px;font-weight:700;color:var(--primary);font-size:14px"><span id="printTotalDisplay">฿0</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LABOR -->
+<div class="card">
+  <div class="ch">👷 ค่าแรงงาน</div>
+  <div class="cb">
+    <div id="laborWrap"></div>
+    <button class="btn btn-o btn-sm no-print" onclick="addLabor()" style="margin-top:4px">+ เพิ่มแรงงานประเภทอื่น</button>
+  </div>
+</div>
+
+<!-- POST-PRINT -->
+<div class="card">
+  <div class="ch">⚙️ ขั้นตอนงานหลังพิมพ์ (Post-print Processes)</div>
+  <div class="cb">
+    <div id="procWrap"></div>
+    <hr class="div">
+    <button class="btn btn-o btn-sm no-print" onclick="addCustomProc()">+ เพิ่มขั้นตอนอื่นๆ</button>
+  </div>
+</div>
+
+<!-- OTHER COSTS -->
+<div class="card">
+  <div class="ch">💼 ค่าใช้จ่ายอื่นๆ</div>
+  <div class="cb">
+    <div class="row r4">
+      <div class="fg"><label>ค่าออกแบบ / Pre-press</label><div class="ig"><input type="number" id="designCost" value="0" onchange="calc()"><span class="iu">บาท</span></div></div>
+      <div class="fg"><label>ค่าฟิล์ม / CTP</label><div class="ig"><input type="number" id="filmCost" value="0" onchange="calc()"><span class="iu">บาท</span></div></div>
+      <div class="fg"><label>ค่าขนส่ง / ส่งของ</label><div class="ig"><input type="number" id="deliveryCost" value="0" onchange="calc()"><span class="iu">บาท</span></div></div>
+      <div class="fg"><label>ค่าใช้จ่ายอื่นๆ</label><div class="ig"><input type="number" id="otherCost" value="0" onchange="calc()"><span class="iu">บาท</span></div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /col-main -->
+
+<!-- ========== COL SIDE ========== -->
+<div class="col-side">
+
+<!-- PRICING SETTINGS -->
+<div class="card">
+  <div class="ch accent">💰 ตั้งราคาขาย</div>
+  <div class="cb">
+    <div class="fg">
+      <label>Markup / กำไร (%)</label>
+      <div class="ig"><input type="number" id="markupPct" value="30" min="0" max="9999" onchange="calc()"><span class="iu">%</span></div>
+      <div class="mbar"><div class="mfill" id="mfill" style="width:30%;background:var(--green)"></div></div>
+    </div>
+    <hr class="div">
+    <div class="fg">
+      <label>หรือระบุราคาขายตรง (คำนวณ markup อัตโนมัติ)</label>
+      <div class="ig"><input type="number" id="fixedSell" placeholder="฿ ราคาขาย..." onchange="calcFromSell()"><span class="iu">บาท</span></div>
+    </div>
+    <hr class="div">
+    <div class="row r2">
+      <div class="fg">
+        <label>เงื่อนไขชำระเงิน</label>
+        <select id="creditDays" onchange="calc()">
+          <option value="0">เงินสด</option>
+          <option value="7">Credit 7 วัน</option>
+          <option value="15">Credit 15 วัน</option>
+          <option value="30">Credit 30 วัน</option>
+          <option value="45">Credit 45 วัน</option>
+          <option value="60">Credit 60 วัน</option>
+          <option value="90">Credit 90 วัน</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>VAT</label>
+        <select id="vatOpt" onchange="calc()">
+          <option value="0">ไม่มี VAT</option>
+          <option value="7">บวก VAT 7%</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- COST SUMMARY -->
+<div class="card">
+  <div class="ch green">📊 สรุปต้นทุน Offset</div>
+  <div class="cb" style="padding:12px">
+    <table class="sum-t"><tbody id="sumBody"></tbody></table>
+  </div>
+</div>
+
+<!-- OFFSET PRICE RESULT -->
+<div class="price-box">
+  <div style="font-size:11px;opacity:.7">🖨️ ราคาขาย Offset (ก่อน VAT)</div>
+  <div class="pbig" id="sellTotal">฿0</div>
+  <div class="psub" id="sellPerUnit">฿0.00 ต่อชิ้น</div>
+  <hr style="border-color:rgba(255,255,255,.3);margin:10px 0">
+  <div class="price-meta"><span>ต้นทุนรวม</span><span id="costTotal">฿0</span></div>
+  <div class="price-meta"><span>กำไร</span><span id="profitTotal">฿0</span></div>
+  <div class="price-meta"><span>Margin</span><span id="marginPct">0%</span></div>
+</div>
+
+<!-- VAT & FINAL (Offset) -->
+<div class="vat-box">
+  <div class="vat-row"><span>ราคาก่อน VAT (Offset)</span><span id="preBvat" style="font-weight:600">฿0</span></div>
+  <div class="vat-row" id="vatRow" style="color:var(--muted)"><span>VAT 7%</span><span id="vatAmt">฿0</span></div>
+  <div class="vat-row final"><span>ราคาสุทธิ</span><span id="netPrice">฿0</span></div>
+  <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px" id="creditNote"></div>
+</div>
+
+<!-- DIGITAL COST SUMMARY -->
+<div class="card">
+  <div class="ch purple">💻 สรุปต้นทุน Digital</div>
+  <div class="cb" style="padding:12px">
+    <div id="digSizeInfo" style="display:none;background:#f5f0ff;border:1px solid #ddd6fe;border-radius:7px;padding:7px 12px;font-size:12px;color:var(--purple);font-weight:600;margin-bottom:10px"></div>
+    <table class="sum-t"><tbody id="digSumBody"><tr><td colspan="2" style="text-align:center;color:var(--muted);font-size:12px;padding:12px">กรอกข้อมูลงานเพื่อดูต้นทุน Digital</td></tr></tbody></table>
+  </div>
+</div>
+
+<!-- DIGITAL PRICE BOX -->
+<div class="digital-box">
+  <div style="font-size:11px;opacity:.7">💻 ราคาขาย Digital (ก่อน VAT)</div>
+  <div class="pbig" id="digSellTotal">฿0</div>
+  <div class="psub" id="digPerUnit">฿0.00 ต่อชิ้น</div>
+  <hr style="border-color:rgba(255,255,255,.3);margin:8px 0">
+  <div class="price-meta"><span>ต้นทุน Digital</span><span id="digCostTotal">฿0</span></div>
+  <div class="price-meta"><span>กำไร</span><span id="digProfitTotal">฿0</span></div>
+  <div class="price-meta"><span>Margin</span><span id="digMarginPct">0%</span></div>
+</div>
+
+<!-- COMPARISON -->
+<div class="card">
+  <div class="ch dark-green">📊 เปรียบ Offset vs Digital</div>
+  <div class="cb" style="padding:12px">
+    <table class="cmp-table">
+      <thead>
+        <tr><th>รายการ</th><th>🖨️ Offset</th><th>💻 Digital</th></tr>
+      </thead>
+      <tbody id="cmpBody"></tbody>
+    </table>
+    <div id="recommendBox" class="recommend-box" style="display:none"></div>
+    <div id="breakevenNote" style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center"></div>
+  </div>
+</div>
+
+<!-- ACTIONS -->
+<div class="btn-row no-print">
+  <button class="btn btn-p" style="flex:1" onclick="window.print()">🖨️ พิมพ์ใบเสนอราคา / PDF</button>
+</div>
+
+</div><!-- /col-side -->
+</div><!-- /wrap -->
+
+<script>
+// ============================================================
+//  PAPER SIZES
+// ============================================================
+const PAPER_MM = {
+  '24x35':{w:609.6,h:889},
+  '25x36':{w:635,h:914.4},
+  '28x40':{w:711.2,h:1016},
+  '31x43':{w:787.4,h:1092.2}
+};
+
+// ============================================================
+//  COST DATABASE
+// ============================================================
+const COST_DB_KEY = 'printcal_v2_costdb';
+const DEFAULT_COST_DB = {
+  paper: {
+    art_card:  {80:150,100:185,120:225,130:250,150:270,157:290,200:350,260:295,300:345,350:395},
+    art_matt:  {80:155,100:190,120:230,130:255,150:275,157:310,200:365,260:310,300:360,350:410},
+    coated:    {80:148,100:178,115:228,120:220,130:240,150:260,157:280},
+    woodfree:  {60:120,70:135,80:178,90:168,100:190,120:215},
+    newsprint: {45:80,52:90,60:105},
+    kraft:     {60:100,70:115,80:130,90:148},
+    duplex:    {230:290,260:325,300:375,350:430},
+    corrugated:{200:380,300:520}
+  },
+  plate: 150,
+  setup: 500,
+  print_per1k: 350,
+  ink_per_color_per1k: 25,
+  coating: {
+    lam_pvc1:800, lam_pvc2:1400,
+    lam_uv1:600, lam_uv2:1000,
+    varnish:400
+  },
+  postprint: {
+    saddle:1500,perfect:2000,spiral:2500,
+    number:300,foil_g:3000,foil_s:2500,
+    emboss:2000,deboss:2000,foil_50:2000,
+    diecut:2000,cutting:500,crease:500,
+    glue:1000,wrap:500
+  },
+  labor: {master:700, worker:400},
+  digital: {
+    a6_4c:2.5,a6_1c:0.8,
+    a5_4c:3.5,a5_1c:1.0,
+    a4_4c:6.0,a4_1c:1.5,
+    a3_4c:12.0,a3_1c:3.0,
+    setup:200
+  }
+};
+
+let costDB = loadCostDB();
+function loadCostDB(){
+  try{
+    const s = localStorage.getItem(COST_DB_KEY);
+    if(s) return JSON.parse(s);
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_COST_DB));
+}
+function saveCostDB(){
+  localStorage.setItem(COST_DB_KEY, JSON.stringify(costDB));
+  closeModal();
+  lookupPaperPrice();
+  calc();
+  alert('บันทึกต้นทุนเรียบร้อย ✓');
+}
+function resetCostDB(){
+  if(!confirm('รีเซ็ตราคาต้นทุนทั้งหมดกลับเป็นค่าเริ่มต้น?')) return;
+  costDB = JSON.parse(JSON.stringify(DEFAULT_COST_DB));
+  localStorage.removeItem(COST_DB_KEY);
+  showMTab(currentMTab, document.querySelector('.mtab.active'));
+}
+
+// ============================================================
+//  POST-PRINT PROCESSES
+// ============================================================
+const PROCS = [
+  {id:'lam_pvc1', name:'เคลือบ PVC ใส (1 หน้า)',           cat:'เคลือบผิว', unit:'per1kSheet', label:'บาท/1,000 แผ่น', def:0},
+  {id:'lam_pvc2', name:'เคลือบ PVC ใส (2 หน้า)',           cat:'เคลือบผิว', unit:'per1kSheet', label:'บาท/1,000 แผ่น', def:0},
+  {id:'lam_uv1',  name:'เคลือบ UV (1 หน้า)',               cat:'เคลือบผิว', unit:'per1kSheet', label:'บาท/1,000 แผ่น', def:0},
+  {id:'lam_uv2',  name:'เคลือบ UV (2 หน้า)',               cat:'เคลือบผิว', unit:'per1kSheet', label:'บาท/1,000 แผ่น', def:0},
+  {id:'varnish',  name:'วาร์นิช (Varnish)',                 cat:'เคลือบผิว', unit:'per1kSheet', label:'บาท/1,000 แผ่น', def:0},
+  {id:'saddle',   name:'เข้าเล่มเย็บมุงหลังคา',            cat:'เข้าเล่ม',  unit:'perPiece',   label:'บาท/ชิ้น',       def:0},
+  {id:'perfect',  name:'เข้าเล่มไสกาว (Perfect Bind)',     cat:'เข้าเล่ม',  unit:'perPiece',   label:'บาท/ชิ้น',       def:0},
+  {id:'spiral',   name:'เข้าเล่มสันห่วง (Spiral)',         cat:'เข้าเล่ม',  unit:'perPiece',   label:'บาท/ชิ้น',       def:0},
+  {id:'number',   name:'ตีเบอร์ / เลขลำดับ',              cat:'งานพิเศษ',  unit:'per1kPc',    label:'บาท/1,000 ชิ้น', def:0},
+  {id:'foil_g',   name:'ปั๊มทอง (Gold Foil)',              cat:'งานปั๊ม',   unit:'per1kPc',    label:'บาท/1,000 ชิ้น', def:0},
+  {id:'foil_s',   name:'ปั๊มเงิน (Silver Foil)',           cat:'งานปั๊ม',   unit:'per1kPc',    label:'บาท/1,000 ชิ้น', def:0},
+  {id:'emboss',   name:'ปั๊มนูน (Emboss)',                  cat:'งานปั๊ม',   unit:'per1kPc',    label:'บาท/1,000 ชิ้น', def:0},
+  {id:'deboss',   name:'ปั๊มจม (Deboss)',                   cat:'งานปั๊ม',   unit:'per1kPc',    label:'บาท/1,000 ชิ้น', def:0},
+  {id:'foil_50',  name:'ปั๊ม 50% (Partial Foil)',          cat:'งานปั๊ม',   unit:'per1kPc',    label:'บาท/1,000 ชิ้น', def:0},
+  {id:'diecut',   name:'ไดคัท (Die Cut)',                   cat:'งานตัด',    unit:'per1kPc',    label:'บาท/1,000 ชิ้น', def:0},
+  {id:'cutting',  name:'ตัดริม (Trimming)',                 cat:'งานตัด',    unit:'per1kPc',    label:'บาท/1,000 ชิ้น', def:0},
+  {id:'crease',   name:'ไลน์พับ (Creasing)',               cat:'งานตัด',    unit:'per1kPc',    label:'บาท/1,000 ชิ้น', def:0},
+  {id:'glue',     name:'ทากาว / พับกล่อง (Gluing)',       cat:'บรรจุ',     unit:'per1kPc',    label:'บาท/1,000 ชิ้น', def:0},
+  {id:'wrap',     name:'ห่อ / แพ็ค (Wrapping)',           cat:'บรรจุ',     unit:'per1kPc',    label:'บาท/1,000 ชิ้น', def:0},
+];
+
+let customProcs = [];
+let laborItems = [
+  {id:'master', name:'ช่างพิมพ์'},
+  {id:'worker', name:'ลูกน้อง / พนักงานทั่วไป'},
+];
+
+// ============================================================
+//  JOB TYPE DEFAULTS
+// ============================================================
+const JOB_DEF = {
+  brochure:{w:210,h:297,gsm:'130',cf:'4',cb:'4',pages:4,bleed:3},
+  leaflet: {w:210,h:297,gsm:'80', cf:'4',cb:'4',pages:1,bleed:3},
+  poster:  {w:420,h:594,gsm:'150',cf:'4',cb:'0',pages:1,bleed:5},
+  namecard:{w:90, h:55, gsm:'300',cf:'4',cb:'4',pages:1,bleed:2},
+  box:     {w:300,h:400,gsm:'350',cf:'4',cb:'0',pages:1,bleed:3},
+  bill:    {w:210,h:297,gsm:'80', cf:'1',cb:'0',pages:1,bleed:0},
+  catalog: {w:210,h:297,gsm:'130',cf:'4',cb:'4',pages:8,bleed:3},
+  calendar:{w:297,h:420,gsm:'200',cf:'4',cb:'0',pages:1,bleed:5},
+  envelope:{w:229,h:162,gsm:'100',cf:'4',cb:'0',pages:1,bleed:3},
+  sticker: {w:100,h:100,gsm:'100',cf:'4',cb:'0',pages:1,bleed:3},
+};
+
+// ============================================================
+//  INIT
+// ============================================================
+function init(){
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth()+1).padStart(2,'0');
+  const d = String(now.getDate()).padStart(2,'0');
+  document.getElementById('quoteDate').value = `${y}-${m}-${d}`;
+  document.getElementById('quoteNo').value = `QT-${y}-${m}${d}-001`;
+  renderLabor();
+  renderProcs();
+  calcLayout();
+  showMTab('paper', document.querySelector('.mtab'));
+}
+
+// ============================================================
+//  SMART INPUT
+// ============================================================
+function toggleSmartPanel(){
+  const p = document.getElementById('smartPanel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+function parseAndApply(){
+  const text = document.getElementById('jobDesc').value;
+  if(!text.trim()){ alert('กรุณากรอกรายละเอียดงานก่อน'); return; }
+  const result = extractJobDetails(text);
+  applyParsedResult(result);
+  showParseResult(result);
+}
+
+function extractJobDetails(text){
+  const tl = text.toLowerCase();
+  const result = {};
+
+  // Job type
+  const jobMap = [
+    {keys:['โบว์ชัวร์','โบรชัวร์','brochure'], val:'brochure'},
+    {keys:['ใบปลิว','แผ่นพับ','leaflet','flyer'], val:'leaflet'},
+    {keys:['โปสเตอร์','poster'], val:'poster'},
+    {keys:['นามบัตร','namecard','name card','business card'], val:'namecard'},
+    {keys:['กล่อง','box'], val:'box'},
+    {keys:['สติ๊กเกอร์','สติกเกอร์','sticker'], val:'sticker'},
+    {keys:['แคตตาล็อก','catalog','catalogue'], val:'catalog'},
+    {keys:['ปฏิทิน','calendar'], val:'calendar'},
+    {keys:['ซอง','envelope'], val:'envelope'},
+    {keys:['ใบเสร็จ','bill','invoice'], val:'bill'},
+    {keys:['ถุง','กระเป๋า','bag'], val:'bag'},
+  ];
+  for(const jt of jobMap){
+    if(jt.keys.some(k => tl.includes(k))){ result.jobType = jt.val; break; }
+  }
+
+  // Size - standard
+  const sizeMap = [
+    {key:'a1',w:594,h:841},{key:'a2',w:420,h:594},
+    {key:'a3',w:297,h:420},{key:'a4',w:210,h:297},
+    {key:'a5',w:148,h:210},{key:'a6',w:105,h:148},
+  ];
+  for(const s of sizeMap){
+    if(tl.includes(s.key)){ result.pw = s.w; result.ph = s.h; result.sizeLabel = s.key.toUpperCase(); break; }
+  }
+  // Custom size: "10x15 ซม" or "210x297 มม" or "9x5.5"
+  if(!result.pw){
+    const szM = text.match(/(\d+(?:\.\d+)?)\s*[xX×]\s*(\d+(?:\.\d+)?)\s*(ซม\.?|cm|มม\.?|mm)?/);
+    if(szM){
+      let w = parseFloat(szM[1]), h = parseFloat(szM[2]);
+      const unit = (szM[3]||'').toLowerCase();
+      if(unit.startsWith('ซม')||unit==='cm'){ w*=10; h*=10; }
+      result.pw = w; result.ph = h;
+      result.sizeLabel = `${szM[1]}×${szM[2]}${szM[3]||'มม'}`;
+    }
+  }
+
+  // Colors pattern: "4 สี 1 หน้า" / "4 สี 2 หน้า"
+  const csPat = text.match(/(\d+)\s*สี\s+(\d+)\s*หน้า/);
+  if(csPat){
+    result.colF = Math.min(parseInt(csPat[1]),6);
+    result.colB = parseInt(csPat[2]) >= 2 ? result.colF : 0;
+  }
+  // Pattern "4/4" or "4/0"
+  const ratPat = text.match(/\b([0-6])\s*\/\s*([0-6])\b/);
+  if(!result.hasOwnProperty('colF') && ratPat){
+    result.colF = parseInt(ratPat[1]);
+    result.colB = parseInt(ratPat[2]);
+  }
+  // Standalone color
+  if(!result.hasOwnProperty('colF')){
+    if(tl.match(/4\s*สี|สี่สี|cmyk|full\s*color/)) result.colF = 4;
+    else if(tl.match(/1\s*สี|หนึ่งสี|ขาวดำ|สีดำ/)) result.colF = 1;
+    else if(tl.match(/2\s*สี|สองสี/)) result.colF = 2;
+    else if(tl.match(/3\s*สี|สามสี/)) result.colF = 3;
+  }
+  if(!result.hasOwnProperty('colB')){
+    if(tl.match(/สองหน้า|2\s*หน้า|หน้าหลัง|both\s*side/)) result.colB = result.colF||4;
+    else result.colB = 0;
+  }
+
+  // Paper type
+  const paperMap = [
+    {keys:['อาร์ตด้าน','art matt','art matte'], val:'art_matt'},
+    {keys:['อาร์ตการ์ด','art card','การ์ด'], val:'art_card'},
+    {keys:['อาร์ตมัน','art coated','coated'], val:'coated'},
+    {keys:['ปอนด์','woodfree','bond'], val:'woodfree'},
+    {keys:['คราฟท์','kraft','กราฟท์'], val:'kraft'},
+    {keys:['ดูเพล็กซ์','duplex'], val:'duplex'},
+    {keys:['นิวส์','newsprint'], val:'newsprint'},
+    {keys:['ลูกฟูก','corrugated'], val:'corrugated'},
+  ];
+  for(const pt of paperMap){
+    if(pt.keys.some(k => tl.includes(k))){ result.paperType = pt.val; break; }
+  }
+
+  // GSM
+  const gsmM = text.match(/(\d+)\s*(?:แกรม|gsm|g\/m)/i);
+  if(gsmM) result.paperGsm = parseInt(gsmM[1]);
+
+  // Quantity
+  const qtyPats = [
+    text.match(/จำนวน\s*([\d,]+)/),
+    text.match(/([\d,]+)\s*ใบ/),
+    text.match(/([\d,]+)\s*ชิ้น/),
+    text.match(/([\d,]+)\s*แผ่น/),
+    text.match(/([\d,]+)\s*ฉบับ/),
+    text.match(/([\d,]+)\s*เล่ม/),
+    text.match(/([\d,]+)\s*อัน/),
+  ];
+  for(const m of qtyPats){
+    if(m){ const n = parseInt(m[1].replace(/,/g,'')); if(n>0&&n<10000000){result.qty=n;break;} }
+  }
+
+  // Coating
+  const isTwoSide = !!(result.colB && result.colB > 0);
+  if(tl.match(/pvc\s*ใส|เคลือบ\s*pvc|pvc\s*เย็น/)) result.coating = isTwoSide ? 'lam_pvc2' : 'lam_pvc1';
+  else if(tl.match(/uv|ยูวี/)) result.coating = isTwoSide ? 'lam_uv2' : 'lam_uv1';
+  else if(tl.match(/วาร์นิช|varnish/)) result.coating = 'varnish';
+
+  // Binding
+  if(tl.match(/เย็บมุง|saddle/)) result.binding = 'saddle';
+  else if(tl.match(/ไสกาว|perfect\s*bind/)) result.binding = 'perfect';
+  else if(tl.match(/สันห่วง|spiral/)) result.binding = 'spiral';
+
+  // Special
+  if(tl.match(/ปั๊มทอง|gold\s*foil/)) result.foilGold = true;
+  if(tl.match(/ปั๊มเงิน|silver\s*foil/)) result.foilSilver = true;
+  if(tl.match(/ไดคัท|die\s*cut/)) result.diecut = true;
+  if(tl.match(/ปั๊มนูน|emboss/)) result.emboss = true;
+  if(tl.match(/ปั๊มจม|deboss/)) result.deboss = true;
+  if(tl.match(/ตัดริม|trimming/)) result.cutting = true;
+  if(tl.match(/ไลน์พับ|crease/)) result.crease = true;
+
+  return result;
+}
+
+function findClosestGsm(type, gsm){
+  const db = costDB.paper[type];
+  if(!db) return String(gsm);
+  const keys = Object.keys(db).map(Number).sort((a,b)=>a-b);
+  if(!keys.length) return String(gsm);
+  let closest = keys[0];
+  keys.forEach(k => { if(Math.abs(k-gsm) < Math.abs(closest-gsm)) closest = k; });
+  return String(closest);
+}
+
+function applyParsedResult(r){
+  if(r.jobType) document.getElementById('jobType').value = r.jobType;
+  if(r.pw) document.getElementById('pw').value = r.pw;
+  if(r.ph) document.getElementById('ph').value = r.ph;
+  if(r.hasOwnProperty('colF')) document.getElementById('colF').value = r.colF;
+  if(r.hasOwnProperty('colB')) document.getElementById('colB').value = r.colB;
+  if(r.paperType) document.getElementById('paperType').value = r.paperType;
+  if(r.paperGsm){
+    const closest = findClosestGsm(r.paperType||document.getElementById('paperType').value, r.paperGsm);
+    const sel = document.getElementById('paperGsm');
+    // try to match or add option
+    let found = false;
+    for(let o of sel.options){ if(o.value === closest){ o.selected=true; found=true; break; } }
+    if(!found){ const opt = new Option(closest+' แกรม',closest,true,true); sel.add(opt); }
+  }
+  if(r.qty) document.getElementById('qty').value = r.qty;
+
+  // Auto-fill from cost DB
+  document.getElementById('plateUnit').value = costDB.plate;
+  document.getElementById('setupCost').value = costDB.setup;
+  document.getElementById('printPer1k').value = costDB.print_per1k;
+
+  lookupPaperPrice();
+
+  // Reset all processes first
+  [...PROCS,...customProcs].forEach(p => {
+    const chk = document.getElementById('chk_'+p.id);
+    if(chk && chk.checked){ chk.checked=false; toggleProc(p.id); }
+  });
+
+  // Apply coating
+  const coatMap = {lam_pvc1:'coating',lam_pvc2:'coating',lam_uv1:'coating',lam_uv2:'coating',varnish:'coating'};
+  if(r.coating){
+    const chk = document.getElementById('chk_'+r.coating);
+    if(chk){ chk.checked=true; toggleProc(r.coating); }
+    const pv = document.getElementById('pv_'+r.coating);
+    if(pv){ pv.value = costDB.coating[r.coating]||0; }
+  }
+
+  // Apply binding
+  if(r.binding){
+    const chk = document.getElementById('chk_'+r.binding);
+    if(chk){ chk.checked=true; toggleProc(r.binding); }
+    const pv = document.getElementById('pv_'+r.binding);
+    if(pv){ pv.value = costDB.postprint[r.binding]||0; }
+  }
+
+  // Apply specials
+  const specMap = {foilGold:'foil_g',foilSilver:'foil_s',emboss:'emboss',deboss:'deboss',diecut:'diecut',cutting:'cutting',crease:'crease'};
+  Object.entries(specMap).forEach(([key,procId]) => {
+    if(r[key]){
+      const chk = document.getElementById('chk_'+procId);
+      if(chk){ chk.checked=true; toggleProc(procId); }
+      const pv = document.getElementById('pv_'+procId);
+      if(pv){ pv.value = costDB.postprint[procId]||0; }
+    }
+  });
+
+  autoPlates();
+  calcLayout();
+  // Auto ink cost after layout
+  setTimeout(()=>{
+    const colF = Math.min(parseInt(document.getElementById('colF').value)||0,4);
+    const colB = Math.min(parseInt(document.getElementById('colB').value)||0,4);
+    const sheets = parseFloat(document.getElementById('actualSheets').value)||0;
+    const inkCost = (colF+colB) * costDB.ink_per_color_per1k * (sheets/1000);
+    document.getElementById('inkCost').value = Math.round(inkCost);
+    calc();
+  },100);
+}
+
+function showParseResult(r){
+  const wrap = document.getElementById('parseResult');
+  if(!Object.keys(r).length){ wrap.innerHTML = '<span style="color:rgba(255,255,255,.6);font-size:12px">ไม่สามารถวิเคราะห์ข้อมูลได้ กรุณากรอกรายละเอียดเพิ่มเติม</span>'; return; }
+  const badges = [];
+  const jobNames = {brochure:'โบรชัวร์',leaflet:'ใบปลิว/แผ่นพับ',poster:'โปสเตอร์',namecard:'นามบัตร',box:'กล่อง',sticker:'สติ๊กเกอร์',catalog:'แคตตาล็อก',calendar:'ปฏิทิน',envelope:'ซอง',bill:'บิล/ใบเสร็จ',bag:'ถุง'};
+  if(r.jobType) badges.push(`<span class="badge badge-blue">📄 ${jobNames[r.jobType]||r.jobType}</span>`);
+  if(r.sizeLabel||r.pw) badges.push(`<span class="badge badge-green">📐 ${r.sizeLabel||r.pw+'×'+r.ph+' มม'}</span>`);
+  if(r.hasOwnProperty('colF')) badges.push(`<span class="badge badge-orange">🎨 ${r.colF}/${r.colB||0} สี</span>`);
+  const pNames={art_card:'อาร์ตการ์ด',art_matt:'อาร์ตด้าน',coated:'อาร์ตมัน',woodfree:'ปอนด์',newsprint:'นิวส์ปริ้น',kraft:'คราฟท์',duplex:'ดูเพล็กซ์',corrugated:'ลูกฟูก'};
+  if(r.paperType) badges.push(`<span class="badge badge-teal">📝 ${pNames[r.paperType]||r.paperType}${r.paperGsm?' '+r.paperGsm+'g':''}</span>`);
+  else if(r.paperGsm) badges.push(`<span class="badge badge-teal">📝 ${r.paperGsm} แกรม</span>`);
+  if(r.qty) badges.push(`<span class="badge badge-red">🔢 ${r.qty.toLocaleString()} ชิ้น</span>`);
+  const cNames={lam_pvc1:'PVC ใส(1)',lam_pvc2:'PVC ใส(2)',lam_uv1:'UV(1)',lam_uv2:'UV(2)',varnish:'วาร์นิช'};
+  if(r.coating) badges.push(`<span class="badge badge-purple">✨ ${cNames[r.coating]||r.coating}</span>`);
+  const bNames={saddle:'เย็บมุง',perfect:'ไสกาว',spiral:'สันห่วง'};
+  if(r.binding) badges.push(`<span class="badge badge-yellow">📚 ${bNames[r.binding]}</span>`);
+  if(r.foilGold) badges.push(`<span class="badge badge-yellow">✦ ปั๊มทอง</span>`);
+  if(r.foilSilver) badges.push(`<span class="badge badge-yellow">✦ ปั๊มเงิน</span>`);
+  if(r.diecut) badges.push(`<span class="badge badge-purple">✂ ไดคัท</span>`);
+  if(r.emboss) badges.push(`<span class="badge badge-purple">⬆ ปั๊มนูน</span>`);
+  wrap.innerHTML = badges.length ? badges.join('') + '<span class="badge badge-green" style="background:rgba(255,255,255,.15);color:#fff">✓ กรอกแบบฟอร์มแล้ว</span>' : '<span style="color:rgba(255,255,255,.6);font-size:12px">วิเคราะห์ข้อมูลได้บางส่วน</span>';
+}
+
+// ============================================================
+//  PAPER PRICE LOOKUP
+// ============================================================
+function lookupPaperPrice(){
+  const type = document.getElementById('paperType').value;
+  const gsm = document.getElementById('paperGsm').value;
+  const prices = costDB.paper[type]||{};
+  const price = prices[gsm];
+  const badge = document.getElementById('priceSourceBadge');
+  if(price){
+    document.getElementById('paperPerReem').value = price;
+    badge.textContent = '✓ จาก DB';
+    badge.style.color = 'var(--green)';
+  } else {
+    badge.textContent = '(ไม่พบในฐานข้อมูล กรุณากรอกเอง)';
+    badge.style.color = 'var(--yellow)';
+  }
+  calc();
+}
+
+// ============================================================
+//  JOB DEFAULTS
+// ============================================================
+function applyJobDefaults(){
+  const t = document.getElementById('jobType').value;
+  const d = JOB_DEF[t]; if(!d) return;
+  document.getElementById('pw').value = d.w;
+  document.getElementById('ph').value = d.h;
+  document.getElementById('pagesPerCopy').value = d.pages;
+  document.getElementById('bleed').value = d.bleed;
+  document.getElementById('colF').value = d.cf;
+  document.getElementById('colB').value = d.cb;
+  // paperGsm
+  const sel = document.getElementById('paperGsm');
+  for(let o of sel.options){ if(o.value===d.gsm){ o.selected=true; break; } }
+  autoPlates();
+  lookupPaperPrice();
+  calcLayout();
+}
+
+function autoPlates(){
+  const f = Math.min(parseInt(document.getElementById('colF').value)||0,4);
+  const b = Math.min(parseInt(document.getElementById('colB').value)||0,4);
+  document.getElementById('numPlates').value = f+b;
+  calc();
+}
+
+// ============================================================
+//  PAPER SIZE
+// ============================================================
+function toggleCustomPaper(){
+  const v = document.getElementById('paperSz').value;
+  document.getElementById('custPaperWrap').style.display = v==='custom'?'block':'none';
+}
+function getPaperDim(){
+  const v = document.getElementById('paperSz').value;
+  if(v==='custom') return {w:parseFloat(document.getElementById('cpW').value)||0, h:parseFloat(document.getElementById('cpH').value)||0};
+  return PAPER_MM[v]||{w:0,h:0};
+}
+
+// ============================================================
+//  LAYOUT CALCULATOR
+// ============================================================
+function calcLayout(){
+  const pw = parseFloat(document.getElementById('pw').value)||0;
+  const ph = parseFloat(document.getElementById('ph').value)||0;
+  const bleed = parseFloat(document.getElementById('bleed').value)||0;
+  const pages = parseInt(document.getElementById('pagesPerCopy').value)||1;
+  const qty = parseInt(document.getElementById('qty').value)||0;
+  const paper = getPaperDim();
+  const pW = pw+bleed*2, pH = ph+bleed*2;
+  const margin = 10, useW = paper.w-margin*2, useH = paper.h-margin*2;
+  function pcs(aw,ah){ return (aw>0&&ah>0)?Math.floor(useW/aw)*Math.floor(useH/ah):0; }
+  const portrait = pcs(pW,pH), landscape = pcs(pH,pW);
+  const best = Math.max(portrait,landscape);
+  const bestDir = portrait>=landscape?'แนวตั้ง (Portrait)':'แนวนอน (Landscape)';
+  document.getElementById('bestPcs').textContent = best>0?best:'—';
+  let sheets=0,reams=0,waste=0;
+  if(best>0&&qty>0){
+    const total = qty*pages;
+    const base = Math.ceil(total/best);
+    waste = Math.max(50,Math.ceil(base*0.05));
+    sheets = base+waste; reams = (sheets/500).toFixed(2);
+  }
+  document.getElementById('sheetsNeeded').textContent = sheets>0?sheets.toLocaleString():'—';
+  document.getElementById('reamsNeeded').textContent = reams>0?reams:'—';
+  document.getElementById('wasteSheets').textContent = waste>0?waste.toLocaleString():'—';
+  const cmp = document.getElementById('layCompare');
+  if(pW>0&&pH>0){
+    const pR=Math.floor(useW/pW),pC=Math.floor(useH/pH);
+    const lR=Math.floor(useW/pH),lC=Math.floor(useH/pW);
+    cmp.innerHTML=`
+      <div class="lay-opt${portrait>=landscape?' best':''}">
+        <div class="opt-title">▮ Portrait${portrait>=landscape?' ★':''}</div>
+        <div style="font-size:11px;margin-top:2px">${pR}×${pC} = <b>${portrait} ชิ้น</b></div>
+      </div>
+      <div class="lay-opt${landscape>portrait?' best':''}">
+        <div class="opt-title">▬ Landscape${landscape>portrait?' ★':''}</div>
+        <div style="font-size:11px;margin-top:2px">${lR}×${lC} = <b>${landscape} ชิ้น</b></div>
+      </div>`;
+    document.getElementById('layNote').textContent =
+      `Layout ดีที่สุด: ${bestDir} · กระดาษ ${paper.w.toFixed(0)}×${paper.h.toFixed(0)} มม. | ชิ้นงาน (รวม bleed) ${pW.toFixed(0)}×${pH.toFixed(0)} มม.`;
+  } else { cmp.innerHTML=''; document.getElementById('layNote').textContent='กรอกขนาดงานและเลือกขนาดกระดาษ'; }
+  if(sheets>0){
+    document.getElementById('actualReams').value = Math.ceil(parseFloat(reams));
+    document.getElementById('actualSheets').value = sheets;
+  }
+  calc();
+}
+
+// ============================================================
+//  LABOR
+// ============================================================
+function renderLabor(){
+  const wrap = document.getElementById('laborWrap'); wrap.innerHTML='';
+  laborItems.forEach(l => {
+    const div = document.createElement('div');
+    div.className='lab-item'; div.id='lab_'+l.id;
+    const rate = l.id==='master'?costDB.labor.master : l.id==='worker'?costDB.labor.worker:0;
+    div.innerHTML=`
+      <div class="lab-title">
+        <span>${l.name}</span>
+        ${l.custom?`<button class="btn btn-d btn-sm no-print" onclick="removeLabor('${l.id}')">✕ ลบ</button>`:''}
+      </div>
+      <div class="lab-row">
+        <div class="fg"><label>จำนวนคน</label><div class="ig"><input type="number" id="lc_${l.id}" value="1" min="0" onchange="calc()"><span class="iu">คน</span></div></div>
+        <div class="fg"><label>ค่าแรง/วัน</label><div class="ig"><input type="number" id="lr_${l.id}" value="${rate}" min="0" onchange="calc()"><span class="iu">บาท/วัน</span></div></div>
+        <div class="fg"><label>จำนวนวัน</label><div class="ig"><input type="number" id="ld_${l.id}" value="1" min="0" step="0.5" onchange="calc()"><span class="iu">วัน</span></div></div>
+      </div>`;
+    wrap.appendChild(div);
+  });
+}
+function addLabor(){
+  const name=prompt('ระบุประเภทแรงงาน:'); if(!name) return;
+  laborItems.push({id:'clab_'+Date.now(),name,custom:true}); renderLabor();
+}
+function removeLabor(id){ laborItems=laborItems.filter(l=>l.id!==id); renderLabor(); calc(); }
+function getLaborCosts(){
+  let total=0,items=[];
+  laborItems.forEach(l=>{
+    const c=parseFloat(document.getElementById('lc_'+l.id)?.value)||0;
+    const r=parseFloat(document.getElementById('lr_'+l.id)?.value)||0;
+    const d=parseFloat(document.getElementById('ld_'+l.id)?.value)||0;
+    const cost=c*r*d; if(cost>0){total+=cost;items.push({name:l.name,cost});}
+  });
+  return {total,items};
+}
+
+// ============================================================
+//  PROCESSES
+// ============================================================
+function renderProcs(){
+  const wrap=document.getElementById('procWrap'); wrap.innerHTML='';
+  const all=[...PROCS,...customProcs]; let lastCat='';
+  all.forEach(p=>{
+    if(p.cat!==lastCat){
+      lastCat=p.cat;
+      const h=document.createElement('div'); h.className='sec';
+      h.style.marginTop=wrap.children.length?'16px':'0'; h.textContent=p.cat; wrap.appendChild(h);
+    }
+    const div=document.createElement('div'); div.className='proc-item'; div.id='pi_'+p.id;
+    div.innerHTML=`
+      <input type="checkbox" id="chk_${p.id}" onchange="toggleProc('${p.id}')">
+      <span class="proc-name">${p.name}</span>
+      <div class="proc-inputs" id="pin_${p.id}">
+        <input type="number" id="pv_${p.id}" value="${p.def}" min="0" placeholder="ราคา" onchange="calc()">
+        <span class="proc-unit">${p.label}</span>
+      </div>
+      ${p.custom?`<button class="btn btn-d btn-sm no-print" onclick="removeProc('${p.id}')">✕</button>`:''}`;
+    wrap.appendChild(div);
+  });
+}
+function toggleProc(id){
+  const chk=document.getElementById('chk_'+id);
+  const pin=document.getElementById('pin_'+id);
+  const pi=document.getElementById('pi_'+id);
+  if(chk&&chk.checked){if(pin)pin.style.display='flex';if(pi)pi.classList.add('on');}
+  else{if(pin)pin.style.display='none';if(pi)pi.classList.remove('on');}
+  calc();
+}
+function addCustomProc(){
+  const name=prompt('ชื่อขั้นตอน:'); if(!name) return;
+  const unit=prompt('หน่วยคิดราคา:\n1) per1kSheet = บาท/1,000 แผ่น\n2) per1kPc = บาท/1,000 ชิ้น\n3) perPiece = บาท/ชิ้น\n4) fixed = ราคาคงที่\nพิมพ์ 1-4:')||'2';
+  const um={'1':'per1kSheet','2':'per1kPc','3':'perPiece','4':'fixed'};
+  const lm={per1kSheet:'บาท/1,000 แผ่น',per1kPc:'บาท/1,000 ชิ้น',perPiece:'บาท/ชิ้น',fixed:'บาท (คงที่)'};
+  const u=um[unit]||'per1kPc';
+  customProcs.push({id:'cp_'+Date.now(),name,cat:'อื่นๆ',unit:u,label:lm[u],def:0,custom:true});
+  renderProcs();
+}
+function removeProc(id){ customProcs=customProcs.filter(p=>p.id!==id); renderProcs(); calc(); }
+function getProcCosts(){
+  const qty=parseInt(document.getElementById('qty').value)||0;
+  const sheets=parseFloat(document.getElementById('actualSheets').value)||0;
+  let total=0,items=[];
+  [...PROCS,...customProcs].forEach(p=>{
+    const chk=document.getElementById('chk_'+p.id);
+    if(!chk||!chk.checked) return;
+    const rate=parseFloat(document.getElementById('pv_'+p.id)?.value)||0;
+    let cost=0;
+    if(p.unit==='per1kSheet') cost=rate*(sheets/1000);
+    else if(p.unit==='per1kPc') cost=rate*(qty/1000);
+    else if(p.unit==='perPiece') cost=rate*qty;
+    else cost=rate;
+    if(cost>0){total+=cost;items.push({name:p.name,cost});}
+  });
+  return {total,items};
+}
+
+// ============================================================
+//  DIGITAL CALCULATOR
+// ============================================================
+function calcDigital(markup){
+  const qty = parseInt(document.getElementById('qty').value)||0;
+  if(qty===0) return {cost:0,sell:0,perUnit:0,rows:[],sizeKey:'a4',rateF:0,rateB:0,setupFee:0,frontCost:0,backCost:0,procsCost:0,otherCost:0,printCostPer:0};
+  const pw = parseFloat(document.getElementById('pw').value)||210;
+  const ph = parseFloat(document.getElementById('ph').value)||297;
+  const colF = parseInt(document.getElementById('colF').value)||0;
+  const colB = parseInt(document.getElementById('colB').value)||0;
+  const area = pw*ph;
+  const a6=105*148,a5=148*210,a4=210*297,a3=297*420;
+  let sizeKey, sizeLabel;
+  if(area<=a6*1.15){sizeKey='a6';sizeLabel='A6';}
+  else if(area<=a5*1.15){sizeKey='a5';sizeLabel='A5';}
+  else if(area<=a4*1.15){sizeKey='a4';sizeLabel='A4';}
+  else{sizeKey='a3';sizeLabel='A3';}
+  const is4cF = colF>=4, is4cB = colB>=4;
+  const keyF = is4cF?'4c':'1c', keyB = is4cB?'4c':(colB>0?'1c':null);
+  const rateF = colF>0?(costDB.digital[`${sizeKey}_${keyF}`]||costDB.digital.a4_4c||6):0;
+  const rateB = keyB?(costDB.digital[`${sizeKey}_${keyB}`]||0):0;
+  const setupFee = costDB.digital.setup||200;
+  const frontCost = qty*rateF;
+  const backCost  = qty*rateB;
+  const procs = getProcCosts();
+  const dsgn = parseFloat(document.getElementById('designCost').value)||0;
+  const dlvr = parseFloat(document.getElementById('deliveryCost').value)||0;
+  const othr = parseFloat(document.getElementById('otherCost').value)||0;
+  const otherTotal = dsgn+dlvr+othr;
+  const digTotal = setupFee+frontCost+backCost+procs.total+otherTotal;
+  const digSell  = digTotal*(1+markup/100);
+  const digProfit = digSell-digTotal;
+  // Build rows for summary table
+  const colFLabel = is4cF?'4 สี (CMYK)':(colF>0?colF+' สี':'ไม่พิมพ์');
+  const colBLabel = is4cB?'4 สี (CMYK)':(colB>0?colB+' สี':'ไม่พิมพ์');
+  const rows=[];
+  rows.push({cat:'ค่าเตรียมงาน Digital',name:`ค่าเตรียมไฟล์ / Setup`,note:'',cost:setupFee});
+  rows.push({cat:'ค่าพิมพ์ Digital',name:`หน้า 1 (${sizeLabel} · ${colFLabel})`,note:`${qty.toLocaleString()} ชิ้น × ฿${rateF.toFixed(2)}`,cost:frontCost});
+  if(colB>0) rows.push({cat:'ค่าพิมพ์ Digital',name:`หน้า 2 (${sizeLabel} · ${colBLabel})`,note:`${qty.toLocaleString()} ชิ้น × ฿${rateB.toFixed(2)}`,cost:backCost});
+  procs.items.forEach(p=>rows.push({cat:'Post-print',name:p.name,note:'',cost:p.cost}));
+  if(dsgn>0) rows.push({cat:'อื่นๆ',name:'ค่าออกแบบ',note:'',cost:dsgn});
+  if(dlvr>0) rows.push({cat:'อื่นๆ',name:'ค่าขนส่ง',note:'',cost:dlvr});
+  if(othr>0) rows.push({cat:'อื่นๆ',name:'อื่นๆ',note:'',cost:othr});
+  return {
+    cost:digTotal, sell:digSell, perUnit:qty>0?digSell/qty:0,
+    profit:digProfit, margin:digSell>0?digProfit/digSell*100:0,
+    rows, sizeKey, sizeLabel, rateF, rateB, setupFee,
+    frontCost, backCost, procsCost:procs.total, otherTotal,
+    printCostPer:rateF+rateB
+  };
+}
+
+// ============================================================
+//  MAIN CALCULATE
+// ============================================================
+function calc(){
+  const qty = parseInt(document.getElementById('qty').value)||0;
+  // 1. Paper
+  const reams = parseFloat(document.getElementById('actualReams').value)||0;
+  const perReem = parseFloat(document.getElementById('paperPerReem').value)||0;
+  const paperCost = reams*perReem;
+  document.getElementById('paperTotalDisplay').textContent = fmt(paperCost);
+  // 2. Plate + Setup
+  const nPlates = parseFloat(document.getElementById('numPlates').value)||0;
+  const unitPlate = parseFloat(document.getElementById('plateUnit').value)||0;
+  const setupCost = parseFloat(document.getElementById('setupCost').value)||0;
+  const plateCost = nPlates*unitPlate+setupCost;
+  document.getElementById('plateTotalDisplay').textContent = fmt(plateCost);
+  // 3. Print + Ink
+  const sheets = parseFloat(document.getElementById('actualSheets').value)||0;
+  const per1k = parseFloat(document.getElementById('printPer1k').value)||0;
+  const inkCost = parseFloat(document.getElementById('inkCost').value)||0;
+  const printCost = (sheets/1000)*per1k+inkCost;
+  document.getElementById('printTotalDisplay').textContent = fmt(printCost);
+  // 4. Labor
+  const labor = getLaborCosts();
+  // 5. Processes
+  const procs = getProcCosts();
+  // 6. Other
+  const dsgn = parseFloat(document.getElementById('designCost').value)||0;
+  const film = parseFloat(document.getElementById('filmCost').value)||0;
+  const dlvr = parseFloat(document.getElementById('deliveryCost').value)||0;
+  const othr = parseFloat(document.getElementById('otherCost').value)||0;
+  const otherTotal = dsgn+film+dlvr+othr;
+  const totalCost = paperCost+plateCost+printCost+labor.total+procs.total+otherTotal;
+  // Markup
+  const markup = parseFloat(document.getElementById('markupPct').value)||0;
+  const sellPrice = totalCost*(1+markup/100);
+  const profit = sellPrice-totalCost;
+  const margin = sellPrice>0?profit/sellPrice*100:0;
+  // VAT
+  const vat = parseInt(document.getElementById('vatOpt').value)||0;
+  const vatAmt = sellPrice*(vat/100);
+  const netPrice = sellPrice+vatAmt;
+  // Margin bar
+  const fill = document.getElementById('mfill');
+  fill.style.width = Math.min(markup,100)+'%';
+  fill.style.background = markup<10?'var(--red)':markup<20?'var(--yellow)':'var(--green)';
+  // Summary table
+  const rows=[];
+  if(paperCost>0) rows.push({cat:'วัตถุดิบ',name:'กระดาษ',cost:paperCost});
+  if(plateCost>0) rows.push({cat:'พิมพ์',name:'เพลท + Setup',cost:plateCost});
+  if(printCost>0) rows.push({cat:'พิมพ์',name:'ค่าพิมพ์ + หมึก',cost:printCost});
+  labor.items.forEach(l=>rows.push({cat:'แรงงาน',name:'แรง - '+l.name,cost:l.cost}));
+  procs.items.forEach(p=>rows.push({cat:'Post-print',name:p.name,cost:p.cost}));
+  if(dsgn>0) rows.push({cat:'อื่นๆ',name:'ค่าออกแบบ',cost:dsgn});
+  if(film>0) rows.push({cat:'อื่นๆ',name:'ค่าฟิล์ม/CTP',cost:film});
+  if(dlvr>0) rows.push({cat:'อื่นๆ',name:'ค่าขนส่ง',cost:dlvr});
+  if(othr>0) rows.push({cat:'อื่นๆ',name:'อื่นๆ',cost:othr});
+  let html='',lastCat='';
+  rows.forEach(r=>{ if(r.cat!==lastCat){lastCat=r.cat;html+=`<tr class="cat"><td colspan="2">${r.cat}</td></tr>`;}
+    html+=`<tr><td>${r.name}</td><td>${fmt(r.cost)}</td></tr>`; });
+  html+=`<tr class="subtot"><td>ต้นทุนรวม</td><td>${fmt(totalCost)}</td></tr>`;
+  html+=`<tr><td>กำไร (${markup}% markup)</td><td>${fmt(profit)}</td></tr>`;
+  html+=`<tr class="tot"><td>ราคาขาย</td><td>${fmt(sellPrice)}</td></tr>`;
+  document.getElementById('sumBody').innerHTML = html;
+  // Offset price box
+  document.getElementById('sellTotal').textContent = fmt(sellPrice);
+  document.getElementById('sellPerUnit').textContent = qty>0?fmtD(sellPrice/qty)+' ต่อชิ้น':'—';
+  document.getElementById('costTotal').textContent = fmt(totalCost);
+  document.getElementById('profitTotal').textContent = fmt(profit);
+  document.getElementById('marginPct').textContent = margin.toFixed(1)+'%';
+  document.getElementById('preBvat').textContent = fmt(sellPrice);
+  document.getElementById('vatAmt').textContent = fmt(vatAmt);
+  document.getElementById('netPrice').textContent = fmt(netPrice);
+  document.getElementById('vatRow').style.display = vat>0?'':'none';
+  const cd = parseInt(document.getElementById('creditDays').value)||0;
+  document.getElementById('creditNote').textContent = cd===0?'💵 ชำระเงินสด':`📅 Credit ${cd} วัน`;
+  // Digital
+  const dig = calcDigital(markup);
+  // Render digital summary table
+  if(dig.cost>0){
+    let dh='', dlastCat='';
+    dig.rows.forEach(r=>{
+      if(r.cat!==dlastCat){
+        dlastCat=r.cat;
+        dh+=`<tr class="cat"><td colspan="2">${r.cat}</td></tr>`;
+      }
+      dh+=`<tr><td>${r.name}${r.note?`<br><span style="font-size:10px;color:var(--muted)">${r.note}</span>`:''}</td><td>${fmt(r.cost)}</td></tr>`;
+    });
+    dh+=`<tr class="subtot"><td>ต้นทุน Digital รวม</td><td>${fmt(dig.cost)}</td></tr>`;
+    dh+=`<tr><td>กำไร (${markup}% markup)</td><td>${fmt(dig.profit)}</td></tr>`;
+    dh+=`<tr class="tot"><td>ราคาขาย Digital</td><td>${fmt(dig.sell)}</td></tr>`;
+    document.getElementById('digSumBody').innerHTML = dh;
+    const info = document.getElementById('digSizeInfo');
+    info.style.display='block';
+    info.innerHTML = `📐 ขนาดที่ใช้คำนวณ: <b>${dig.sizeLabel}</b> &nbsp;|&nbsp; 💻 ราคาพิมพ์/ชิ้น: หน้า 1 = ฿${dig.rateF.toFixed(2)}${dig.rateB>0?' · หน้า 2 = ฿'+dig.rateB.toFixed(2):''}`;
+  } else {
+    document.getElementById('digSumBody').innerHTML='<tr><td colspan="2" style="text-align:center;color:var(--muted);font-size:12px;padding:12px">กรอกข้อมูลงานเพื่อดูต้นทุน Digital</td></tr>';
+    document.getElementById('digSizeInfo').style.display='none';
+  }
+  document.getElementById('digCostTotal').textContent = fmt(dig.cost);
+  document.getElementById('digSellTotal').textContent = fmt(dig.sell);
+  document.getElementById('digPerUnit').textContent = qty>0?fmtD(dig.perUnit)+' ต่อชิ้น':'—';
+  document.getElementById('digProfitTotal').textContent = fmt(dig.profit);
+  document.getElementById('digMarginPct').textContent = dig.margin.toFixed(1)+'%';
+  // Comparison
+  updateComparison(sellPrice, totalCost, dig.sell, dig.cost, qty, plateCost, dig.printCostPer);
+}
+
+function updateComparison(offSell, offCost, digSell, digCost, qty, plateCost, digRate){
+  const body = document.getElementById('cmpBody');
+  const offPerUnit = qty>0?offSell/qty:0, digPerUnit = qty>0?digSell/qty:0;
+  const offWins = offSell <= digSell;
+  function cellClass(a,b){ return a<=b?'winner':'loser'; }
+  body.innerHTML = `
+    <tr><td>ต้นทุน</td>
+      <td class="${cellClass(offCost,digCost)}">${fmt(offCost)}</td>
+      <td class="${cellClass(digCost,offCost)}">${fmt(digCost)}</td>
+    </tr>
+    <tr><td>ราคาขาย</td>
+      <td class="${cellClass(offSell,digSell)}">${fmt(offSell)}</td>
+      <td class="${cellClass(digSell,offSell)}">${fmt(digSell)}</td>
+    </tr>
+    <tr><td>ราคา/ชิ้น</td>
+      <td class="${cellClass(offPerUnit,digPerUnit)}">${fmtD(offPerUnit)}</td>
+      <td class="${cellClass(digPerUnit,offPerUnit)}">${fmtD(digPerUnit)}</td>
+    </tr>`;
+  const rec = document.getElementById('recommendBox');
+  const bv = document.getElementById('breakevenNote');
+  if(offSell>0||digSell>0){
+    rec.style.display='block';
+    if(offWins){
+      rec.className='recommend-box rec-offset';
+      rec.textContent='🖨️ Offset ถูกกว่า — เหมาะกับจำนวนนี้';
+    } else {
+      rec.className='recommend-box rec-digital';
+      rec.textContent='💻 Digital ถูกกว่า — เหมาะสำหรับจำนวนน้อย';
+    }
+    // Breakeven estimate
+    if(plateCost>0 && digRate>0){
+      const offVarPerPc = offSell>0&&qty>0 ? (offSell-plateCost)/qty : 0;
+      if(digRate > offVarPerPc && offVarPerPc > 0){
+        const be = Math.round(plateCost / (digRate - offVarPerPc));
+        if(be>0&&be<1000000) bv.textContent = `📊 ประมาณ breakeven ที่ ${be.toLocaleString()} ชิ้น — มากกว่านี้ Offset คุ้มกว่า`;
+      } else { bv.textContent=''; }
+    } else { bv.textContent=''; }
+  } else { rec.style.display='none'; bv.textContent=''; }
+}
+
+// ============================================================
+//  CALC FROM SELL
+// ============================================================
+function calcFromSell(){
+  const sell=parseFloat(document.getElementById('fixedSell').value);
+  if(!sell||sell<=0) return;
+  const reams=parseFloat(document.getElementById('actualReams').value)||0;
+  const perRm=parseFloat(document.getElementById('paperPerReem').value)||0;
+  const nPl=parseFloat(document.getElementById('numPlates').value)||0;
+  const uPl=parseFloat(document.getElementById('plateUnit').value)||0;
+  const sc=parseFloat(document.getElementById('setupCost').value)||0;
+  const sh=parseFloat(document.getElementById('actualSheets').value)||0;
+  const p1k=parseFloat(document.getElementById('printPer1k').value)||0;
+  const ink=parseFloat(document.getElementById('inkCost').value)||0;
+  const lab=getLaborCosts(); const prc=getProcCosts();
+  const d=parseFloat(document.getElementById('designCost').value)||0;
+  const f=parseFloat(document.getElementById('filmCost').value)||0;
+  const dl=parseFloat(document.getElementById('deliveryCost').value)||0;
+  const o=parseFloat(document.getElementById('otherCost').value)||0;
+  const tc=reams*perRm+(nPl*uPl+sc)+(sh/1000*p1k+ink)+lab.total+prc.total+d+f+dl+o;
+  if(tc>0){ document.getElementById('markupPct').value=((sell/tc-1)*100).toFixed(1); }
+  document.getElementById('fixedSell').value=''; calc();
+}
+
+// ============================================================
+//  RESET
+// ============================================================
+function resetForm(){
+  if(!confirm('รีเซ็ตข้อมูลทั้งหมด?')) return;
+  const fields={qty:1000,pw:210,ph:297,bleed:3,pagesPerCopy:1,actualReams:0,paperPerReem:0,actualSheets:0,numPlates:4,plateUnit:0,setupCost:0,printPer1k:0,inkCost:0,designCost:0,filmCost:0,deliveryCost:0,otherCost:0,markupPct:30,fixedSell:''};
+  Object.entries(fields).forEach(([k,v])=>{ const el=document.getElementById(k); if(el)el.value=v; });
+  document.getElementById('paperSz').value='28x40';
+  document.getElementById('paperGsm').value='80';
+  document.getElementById('paperType').value='art_card';
+  document.getElementById('colF').value='4';
+  document.getElementById('colB').value='0';
+  document.getElementById('vatOpt').value='0';
+  document.getElementById('creditDays').value='0';
+  document.getElementById('jobType').value='';
+  document.getElementById('custPaperWrap').style.display='none';
+  document.getElementById('priceSourceBadge').textContent='';
+  customProcs=[]; laborItems=[{id:'master',name:'ช่างพิมพ์'},{id:'worker',name:'ลูกน้อง / พนักงานทั่วไป'}];
+  renderLabor(); renderProcs();
+  [...PROCS].forEach(p=>{ const chk=document.getElementById('chk_'+p.id); const pin=document.getElementById('pin_'+p.id); const pi=document.getElementById('pi_'+p.id); if(chk)chk.checked=false; if(pin)pin.style.display='none'; if(pi)pi.classList.remove('on'); });
+  calcLayout();
+}
+
+// ============================================================
+//  SETTINGS MODAL
+// ============================================================
+let currentMTab = 'paper';
+
+function openModal(){ document.getElementById('modalOverlay').classList.add('open'); showMTab(currentMTab, document.querySelector('.mtab.active')||document.querySelector('.mtab')); }
+function closeModal(){ document.getElementById('modalOverlay').classList.remove('open'); }
+
+function showMTab(tab, btn){
+  currentMTab = tab;
+  document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const body = document.getElementById('modalBody');
+  if(tab==='paper') body.innerHTML = renderPaperTab();
+  else if(tab==='print') body.innerHTML = renderPrintTab();
+  else if(tab==='coating') body.innerHTML = renderCoatingTab();
+  else if(tab==='labor') body.innerHTML = renderLaborTab();
+  else if(tab==='digital') body.innerHTML = renderDigitalTab();
+}
+
+function updateDB(path, value){
+  const parts = path.split('.');
+  let obj = costDB;
+  for(let i=0;i<parts.length-1;i++){ if(!obj[parts[i]])obj[parts[i]]={};  obj=obj[parts[i]]; }
+  const last=parts[parts.length-1];
+  if(value===''||value===null) delete obj[last];
+  else obj[last]=parseFloat(value)||0;
+}
+
+function renderPaperTab(){
+  const typeLabels={art_card:'Art Card (อาร์ตการ์ด)',art_matt:'Art Matt (อาร์ตด้าน)',coated:'Coated / อาร์ตมัน',woodfree:'Woodfree / ปอนด์',newsprint:'Newsprint',kraft:'Kraft (คราฟท์)',duplex:'Duplex',corrugated:'Corrugated (ลูกฟูก)'};
+  let html=`<div class="stg-note">💡 ราคากระดาษต่อรีม (500 แผ่น) · เลือกกระดาษ+แกรมในแบบฟอร์ม ระบบจะดึงราคานี้มาให้อัตโนมัติ</div>`;
+  for(const [tkey,tlabel] of Object.entries(typeLabels)){
+    const prices = costDB.paper[tkey]||{};
+    const defGsm = Object.keys(DEFAULT_COST_DB.paper[tkey]||{}).map(Number).sort((a,b)=>a-b);
+    const curGsm = Object.keys(prices).map(Number);
+    const allGsm = [...new Set([...defGsm,...curGsm])].sort((a,b)=>a-b);
+    html+=`<div class="stg-section"><div class="stg-section-title">${tlabel}</div><div class="stg-grid">`;
+    allGsm.forEach(gsm=>{
+      html+=`<div class="stg-item"><label>${gsm} แกรม</label><div class="ig"><input type="number" value="${prices[gsm]||''}" placeholder="—" oninput="updateDB('paper.${tkey}.${gsm}',this.value)"><span class="iu">฿/รีม</span></div></div>`;
+    });
+    html+=`</div></div>`;
+  }
+  return html;
+}
+
+function renderPrintTab(){
+  return `<div class="stg-note">💡 ค่าใช้จ่ายพื้นฐานสำหรับงานพิมพ์ Offset</div>
+  <div class="stg-section"><div class="stg-section-title">ต้นทุนการพิมพ์ Offset</div><div class="stg-grid">
+    <div class="stg-item"><label>ราคาเพลทต่อแผ่น</label><div class="ig"><input type="number" value="${costDB.plate}" oninput="updateDB('plate',this.value)"><span class="iu">฿/เพลท</span></div></div>
+    <div class="stg-item"><label>ค่าเปิดเครื่อง Setup</label><div class="ig"><input type="number" value="${costDB.setup}" oninput="updateDB('setup',this.value)"><span class="iu">฿/งาน</span></div></div>
+    <div class="stg-item"><label>ค่าพิมพ์/1,000 แผ่น</label><div class="ig"><input type="number" value="${costDB.print_per1k}" oninput="updateDB('print_per1k',this.value)"><span class="iu">฿/1K แผ่น</span></div></div>
+    <div class="stg-item"><label>ต้นทุนหมึก/สี/1,000 แผ่น</label><div class="ig"><input type="number" value="${costDB.ink_per_color_per1k}" oninput="updateDB('ink_per_color_per1k',this.value)"><span class="iu">฿/สี/1K</span></div></div>
+  </div></div>`;
+}
+
+function renderCoatingTab(){
+  const coatLabels={lam_pvc1:'เคลือบ PVC ใส (1 หน้า)',lam_pvc2:'เคลือบ PVC ใส (2 หน้า)',lam_uv1:'เคลือบ UV (1 หน้า)',lam_uv2:'เคลือบ UV (2 หน้า)',varnish:'วาร์นิช'};
+  const ppLabels={saddle:'เย็บมุงหลังคา',perfect:'ไสกาว (Perfect Bind)',spiral:'สันห่วง (Spiral)',number:'ตีเบอร์/เลขลำดับ',foil_g:'ปั๊มทอง',foil_s:'ปั๊มเงิน',emboss:'ปั๊มนูน (Emboss)',deboss:'ปั๊มจม (Deboss)',foil_50:'ปั๊ม 50%',diecut:'ไดคัท',cutting:'ตัดริม',crease:'ไลน์พับ',glue:'ทากาว/พับกล่อง',wrap:'ห่อ/แพ็ค'};
+  let html=`<div class="stg-note">💡 ราคาเหล่านี้จะถูก auto-fill เมื่อระบบวิเคราะห์งานจาก Smart Input</div>
+  <div class="stg-section"><div class="stg-section-title">เคลือบผิว — ต่อ 1,000 แผ่น</div><div class="stg-grid">`;
+  Object.entries(coatLabels).forEach(([k,l])=>{
+    html+=`<div class="stg-item"><label>${l}</label><div class="ig"><input type="number" value="${costDB.coating[k]||''}" oninput="updateDB('coating.${k}',this.value)"><span class="iu">฿/1K</span></div></div>`;
+  });
+  html+=`</div></div><div class="stg-section"><div class="stg-section-title">งานหลังพิมพ์ — ต่อ 1,000 ชิ้น (หรือต่อชิ้นสำหรับเข้าเล่ม)</div><div class="stg-grid">`;
+  Object.entries(ppLabels).forEach(([k,l])=>{
+    html+=`<div class="stg-item"><label>${l}</label><div class="ig"><input type="number" value="${costDB.postprint[k]||''}" oninput="updateDB('postprint.${k}',this.value)"><span class="iu">฿</span></div></div>`;
+  });
+  html+=`</div></div>`;
+  return html;
+}
+
+function renderLaborTab(){
+  return `<div class="stg-note">💡 ค่าแรงเริ่มต้นที่จะใส่ในแบบฟอร์ม สามารถแก้ไขได้ในฟอร์มโดยตรง</div>
+  <div class="stg-section"><div class="stg-section-title">ค่าแรงงาน / วัน</div><div class="stg-grid">
+    <div class="stg-item"><label>ช่างพิมพ์</label><div class="ig"><input type="number" value="${costDB.labor.master}" oninput="updateDB('labor.master',this.value)"><span class="iu">฿/วัน</span></div></div>
+    <div class="stg-item"><label>ลูกน้อง/พนักงานทั่วไป</label><div class="ig"><input type="number" value="${costDB.labor.worker}" oninput="updateDB('labor.worker',this.value)"><span class="iu">฿/วัน</span></div></div>
+  </div></div>`;
+}
+
+function renderDigitalTab(){
+  const sizeLabels={a6:'A6 (105×148)',a5:'A5 (148×210)',a4:'A4 (210×297)',a3:'A3 (297×420)'};
+  let html=`<div class="stg-note">💡 ราคา/ชิ้น สำหรับคำนวณ Digital Printing เทียบกับ Offset</div>
+  <div class="stg-section"><div class="stg-section-title">ค่าตั้งต้น Digital</div><div class="stg-grid">
+    <div class="stg-item"><label>Setup Fee (ต่องาน)</label><div class="ig"><input type="number" value="${costDB.digital.setup||200}" oninput="updateDB('digital.setup',this.value)"><span class="iu">฿/งาน</span></div></div>
+  </div></div>
+  <div class="stg-section"><div class="stg-section-title">ราคาพิมพ์ Digital / ชิ้น</div><div class="stg-grid">`;
+  Object.entries(sizeLabels).forEach(([skey,slabel])=>{
+    html+=`<div class="stg-item"><label>${slabel} — 4สี</label><div class="ig"><input type="number" step="0.1" value="${costDB.digital[skey+'_4c']||''}" oninput="updateDB('digital.${skey}_4c',this.value)"><span class="iu">฿/ชิ้น</span></div></div>`;
+    html+=`<div class="stg-item"><label>${slabel} — 1สี</label><div class="ig"><input type="number" step="0.1" value="${costDB.digital[skey+'_1c']||''}" oninput="updateDB('digital.${skey}_1c',this.value)"><span class="iu">฿/ชิ้น</span></div></div>`;
+  });
+  html+=`</div></div>`;
+  return html;
+}
+
+// ============================================================
+//  FORMAT
+// ============================================================
+function fmt(n){ return '฿'+Math.round(n).toLocaleString('th-TH'); }
+function fmtD(n){ if(isNaN(n)||!isFinite(n)) return '฿0.00'; return '฿'+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+
+// ============================================================
+//  BOOT
+// ============================================================
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
